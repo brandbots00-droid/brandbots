@@ -145,7 +145,7 @@ h1{font-size:clamp(38px,7vw,96px);line-height:1.02}h2{font-size:clamp(34px,5vw,6
 <section id="vq" hidden><div class="qh"><h1>Quadro</h1><button class="b" data-nv>Novo pedido</button></div><div id="qb"></div><p id="qa" role="status"></p><div id="qd"></div></section>
 <section id="vm" hidden></section></div><aside id="qs" aria-label="Detalhe do card" inert></aside></div>
 <script type="module">
-import*as NU from'./nuvem.js';import{limpa}from'./kit.js';import{quadro,novo}from'./quadro.js';import{FAZ_BEM}from'./oficio.js';
+import*as NU from'./nuvem.js';import{limpa}from'./kit.js';import{quadro,novo}from'./quadro.js?v=2';import{FAZ_BEM}from'./oficio.js';
 const amarra=t=>t.replace(/(\S+)\s+(\S{1,12})\s*$/,(m,a,b)=>a.length+b.length<21?a+'\u00a0'+b:m),liga=e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);for(const n of L){const p=n.parentElement;if(n.data.trim().split(/\s+/).length>2&&!n.nextSibling&&p&&!p.closest('script,style,textarea,select,button.b')){const t=amarra(n.data);if(t!=n.data)n.data=t}}};
 liga(document.body);new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>n.nodeType==1&&liga(n)))).observe(document.body,{childList:true,subtree:true});
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
