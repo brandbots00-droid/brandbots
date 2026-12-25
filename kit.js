@@ -1,5 +1,5 @@
 // Kit da marca: guarda e lê manual, logo, fotos, vídeos, fontes e referências no navegador de quem usa.
-import{TIPO}from'./arte.js';import{arq as N}from'./nuvem.js';
+import{TIPO}from'./arte.js?v=6';import{arq as N}from'./nuvem.js?v=6';
 const cv=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.max(1,Math.round(w)),height:Math.max(1,Math.round(h))}),blob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q)),uid=()=>Math.random().toString(36).slice(2,10);
 let db;const abre=()=>db??=new Promise((ok,no)=>{const r=indexedDB.open('brandbots',1);r.onupgradeneeded=()=>r.result.createObjectStore('arq');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),mem=new Map;
 const tx=async(m,f)=>{const d=await abre();return new Promise((ok,no)=>{const t=d.transaction('arq',m),r=f(t.objectStore('arq'));t.oncomplete=()=>ok(r?.result);t.onerror=()=>no(t.error)})};

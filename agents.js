@@ -1,11 +1,9 @@
 // Turma BrandBots: corpos peludos renderizados no Blender; olhar, pálpebra e movimento calculados aqui, quadro a quadro.
-export const NAMES=['Rolando','Vapt','Lauda','Nardo','Zero','Fatia','Take'];
+export const NAMES=['Rolando','Ponta','Quadra','Astro','Hexa','Fatia','Pipa'];
 export const DUR=[2,1.9,2,2.8,2.6,2.4,2.2];
 const TAU=Math.PI*2,cl=(x,a,b)=>Math.min(b,Math.max(a,x)),ez=x=>x*x*(3-2*x),bell=(p,a=.18,b=.82)=>ez(cl(p/a,0,1))*ez(cl((1-p)/(1-b),0,1)),R=Math.random;
 const BASE=.945,ALT=[.82,.785,.75,.89,.775,.65,.89];
 const OLHO=/*OLHO*/[{0:[[0.395,0.455,0.099],[0.605,0.455,0.099]],1:[[0.395,0.455,0.099],[0.605,0.455,0.099]],2:[[0.395,0.455,0.099],[0.605,0.455,0.099]],3:[[0.395,0.455,0.099],[0.605,0.455,0.099]],x:[[0.395,0.455,0.099],[0.605,0.455,0.099]]},{0:[[0.41,0.603,0.085],[0.59,0.603,0.085]],1:[[0.41,0.603,0.085],[0.59,0.603,0.085]],2:[[0.41,0.603,0.085],[0.59,0.603,0.085]],3:[[0.41,0.603,0.085],[0.59,0.603,0.085]],x:[[0.41,0.603,0.085],[0.59,0.603,0.085]]},{0:[[0.405,0.496,0.089],[0.595,0.496,0.089]],1:[[0.405,0.496,0.089],[0.595,0.496,0.089]],2:[[0.405,0.496,0.089],[0.595,0.496,0.089]],3:[[0.405,0.496,0.089],[0.595,0.496,0.089]],x:[[0.405,0.496,0.089],[0.595,0.496,0.089]]},{0:[[0.416,0.477,0.079],[0.584,0.477,0.079]],1:[[0.416,0.477,0.079],[0.584,0.477,0.079]],2:[[0.416,0.477,0.079],[0.584,0.477,0.079]],3:[[0.416,0.477,0.079],[0.584,0.477,0.079]],x:[[0.416,0.477,0.079],[0.584,0.477,0.079]]},{0:[[0.406,0.465,0.089],[0.594,0.465,0.089]],1:[[0.406,0.465,0.089],[0.594,0.465,0.089]],2:[[0.406,0.465,0.089],[0.594,0.465,0.089]],3:[[0.406,0.465,0.089],[0.594,0.465,0.089]],x:[[0.406,0.465,0.089],[0.594,0.465,0.089]]},{0:[[0.407,0.6,0.088],[0.593,0.6,0.088]],1:[[0.407,0.6,0.088],[0.593,0.6,0.088]],2:[[0.407,0.6,0.088],[0.593,0.6,0.088]],3:[[0.407,0.6,0.088],[0.593,0.6,0.088]],x:[[0.407,0.6,0.088],[0.593,0.6,0.088]]},{0:[[0.41,0.447,0.085],[0.59,0.447,0.085]],1:[[0.41,0.447,0.085],[0.59,0.447,0.085]],2:[[0.41,0.447,0.085],[0.59,0.447,0.085]],3:[[0.41,0.447,0.085],[0.59,0.447,0.085]],x:[[0.41,0.447,0.085],[0.59,0.447,0.085]]}];
-// largura do apoio de cada forma no chão
-const PE=[.17,.33,.31,.29,.23,.36,.11];
 const COR=[['#f7c548','#8a4a06'],['#57cbd8','#0b5464'],['#b3d14e','#3f5a10'],['#f8d04f','#8c5406'],['#e2a43a','#64360a'],['#84b8f8','#143f96'],['#ffd23f','#b2570a']];
 const pega=f=>{const m=new Image;m.src=f;return m},ok=m=>m.complete&&m.naturalWidth>0,CORPO=NAMES.map((_,i)=>pega(`c${i}.webp`)),MASC=NAMES.map((_,i)=>pega(`g${i}.webp`));
 // íris: fibras, anel escuro e pupila, desenhada uma vez por personagem
@@ -15,6 +13,12 @@ let ac;const ding=()=>{try{ac=ac||new AudioContext;const o=ac.createOscillator()
 // mola: valor persegue o alvo com peso, sem degrau
 class Mola{constructor(k,a,v=0){this.k=k;this.a=a;this.v=v;this.s=0}vai(t,dt){this.s+=((t-this.v)*this.k-this.s*this.a)*dt;this.v+=this.s*dt;return this.v}}
 const buf=document.createElement('canvas'),bx=buf.getContext('2d');
+// A sombra nasce da silhueta: perto do chão ela é curta e escura, longe do chão ela abre e some.
+const SOM=[];function sombra(i){if(SOM[i])return SOM[i];const C=CORPO[i];if(!ok(C))return null;const N=160,n=C.naturalHeight,a=Object.assign(document.createElement('canvas'),{width:N,height:N}),q=a.getContext('2d',{willReadFrequently:true});q.drawImage(C,0,0,n,n,0,0,N,N);const d=q.getImageData(0,0,N,N).data,B=[];let ch=0;for(let x=0;x<N;x++){let y=N-1;while(y>=0&&d[(y*N+x)*4+3]<120)y--;B.push(y<0?-1:y);ch=Math.max(ch,y)}
+ const W=480,H=134,k=W/1.5/N,s=Object.assign(document.createElement('canvas'),{width:W,height:H}),im=new ImageData(W,H),D=im.data,G=B.map(y=>y<0?9:(ch-y)/N),X0=W/2-N/2*k;
+ for(let px=0;px<W;px++)for(let py=0;py<H;py++){const u=(px-X0)/k,v=(py-H*.5)/k/N;let perto=0,longe=0;for(let j=0;j<N;j+=3){const h=G[j];if(h>.62)continue;const dx=(u-j)/N,p=v-.012,r1=.030+h*.55,r2=.085+h*.6;perto+=Math.exp(-(dx*dx/(r1*r1*1.4)+p*p/(r1*r1*.30)))*Math.exp(-h*17)/(r1*26);longe+=Math.exp(-(dx*dx/(r2*r2*2.2)+p*p/(r2*r2*.34)))*Math.exp(-h*4.2)/(r2*30)}
+  const bd=Math.max(0,1-Math.abs(py/H-.5)*2.05)*Math.min(1,Math.min(px,W-px)/40),al=(1-Math.exp(-(perto*.17+longe*.045)))*Math.min(1,bd*1.6);const z=(py*W+px)*4;D[z]=22;D[z+1]=22;D[z+2]=28;D[z+3]=Math.round(255*Math.min(.46,al))}
+ s.getContext('2d').putImageData(im,0,0);return SOM[i]=s}
 class Bot{
  constructor(n){this.name=n;this.i=NAMES.indexOf(n);this.p=-1;this.x=this.y=0;this.S=200;this.pis=1+R()*4;this.pz=-1;this.in=1;this.out=0;this.fade=1;this.X=0;this.ol=[0,0,0];
   this.gx=new Mola(130,17);this.gy=new Mola(130,17);this.L=new Mola(260,30);this.ap=new Mola(190,11);this.inc=new Mola(60,10);this.hs=new Mola(150,15);this.dx=new Mola(170,13);this.dy=new Mola(170,13);this.vx=new Mola(90,11);this.d=[0,0]}
@@ -51,9 +55,7 @@ class Bot{
    bx.globalCompositeOperation='destination-in';bx.drawImage(M,(k+ox-z)*n,(oy-z)*n,2*z*n,2*z*n,0,0,N,N);c.globalAlpha=a;c.drawImage(buf,0,0,N,N,(ox-z-.5)*S,(oy-z-BASE)*S,2*z*S,2*z*S)}}
  pinta(c,k){const{x,y,r,sx,sy}=this.q,{i,S}=this,e=this.in,o=this.fade*cl(e*1.6,0,1)*(1-this.out);this.k=k;if(o<=0||!ok(CORPO[i]))return;
   const alto=-y/S,q=1-e,sal=S*.35*q*q;
-  // sombra em duas partes: a do ar, larga e quase invisível, e a de contato, curta e só onde o corpo encosta
-  const mancha=(R,ac,f,dy)=>{if(f<.004)return;c.save();c.translate(this.x+x,this.y+dy);c.scale(sx,ac);const g=c.createRadialGradient(0,0,0,0,0,R);for(let j=0;j<=10;j++){const u=j/10;g.addColorStop(u,`rgba(20,22,30,${(f*(Math.exp(-u*u*4.2)-Math.exp(-4.2))/(1-Math.exp(-4.2))).toFixed(4)})`)}c.fillStyle=g;c.beginPath();c.arc(0,0,R,0,TAU);c.fill();c.restore()},ar=cl(alto*3.2,0,1);
-  mancha(S*(.36+.06*ar),.15,.13*o*(1-.6*ar),S*.004);mancha(S*PE[i]*(1-.35*ar),.085,.34*o*(1-ar)**2,-S*.006);
+  const SB=sombra(i);if(SB){const ar=cl(alto*3.4,0,1),W=S*1.5,Hh=S*.42;c.save();c.globalAlpha=o*(1-ar*.78);c.translate(this.x+x,this.y);c.scale(sx*(1+ar*.14),1);c.drawImage(SB,-W/2,-Hh*.5-S*.022,W,Hh);c.restore()}
   c.save();c.translate(this.x+x,this.y+y+sal);c.rotate(r);c.transform(sx,0,-this.sh*.9,sy,0,0);const C=CORPO[i],n=C.naturalHeight,d=(p,a)=>{if(a<.01)return;c.globalAlpha=o*a;c.drawImage(C,(p=='x'?4:p)*n,0,n,n,-S/2,-S*BASE,S,S);this.olho(c,p,o*a)};
   const L=cl(this.lid||0,0,3),a=Math.min(2,Math.floor(L)),m=ez(cl((L-a-.06)/.88,0,1));if(this.X<.99){d(a,1);d(a+1,m)}d('x',this.X*(1-cl(L-.4,0,1)));c.restore()}
 }
@@ -66,7 +68,7 @@ export class World{
   if(!still){this.io=new IntersectionObserver(x=>{this.vis=x.at(-1).isIntersecting;if(this.vis){this.last=0;this.loop()}});this.io.observe(cv);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&this.vis){this.last=0;this.loop()}});this.bind()}}
  get(n){return this.pool[n]??=new Bot(n)}
  fit(){const w=this.w=this.cv.clientWidth||600,h=this.h=this.cv.clientHeight||400,k=this.k=Math.min(devicePixelRatio||1,2);this.cv.width=Math.round(w*k);this.cv.height=Math.round(h*k);this.c.setTransform(k,0,0,k,0,0);const G=this.g;
-  if(G.length<2){const g=G[0];g.S=Math.min(w*.95,h*.88);g.x=w/2;g.y=h*(w<500?.82:.9)}
+  if(G.length<2){const g=G[0],l=this.cv.dataset.l;g.S=Math.min(w*(l||.95),h*.88);g.x=w*(this.cv.dataset.x||.5);g.y=h*(w<500?.82:.9)}
   else if(w/h>1.35){const S=Math.min(w/7*1.26,h*.86);const p=Math.min(w/7.1,S*.92);G.forEach((g,i)=>{g.S=S;g.x=w/2+(i-3)*p;g.y=h*(i%2?.93:.88)})}
   else{const S=Math.min(w/4*1.24,h*.50);G.forEach((g,i)=>{const b=i>3;g.S=S;g.x=w/2+(b?i-5:i-1.5)*Math.min(w/4.1,S*.95);g.y=h*(b?.95:.50)})}
   this.draw(0)}
