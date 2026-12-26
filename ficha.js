@@ -48,7 +48,7 @@ ia:mia("kit")}},
 TIT={marca:"Quem ela é e com quem fala",visual:"A cara da marca",imagens:"O que o time pode usar",regras:"O que não pode dar errado",ia:"Quem pensa por esta marca",trazer:"Trazer material da marca"},
 tela=(a,p)=>{
   const pronto=ae(a),sec=pronto?a.sec||(a.via=="ia"&&!a.ach?"trazer":"marca"):"trazer",P=partes(a,p);
-  const bot=s=>s[4]?`<p class="ktb_" style="background:${tons[s[4]]}"><img src="a${bots.indexOf(s[4])}.webp" width="44" height="44" alt=""><span><b>${s[4]}</b> ${s[5]}</span></p>`:"";
+  const bot=s=>s[4]?`<p class="ktb_" style="background:${tons[s[4]]}"><img src="a${bots.indexOf(s[4])}.webp" width="44" height="44" alt=""><span><b>${s[4]=="Quadra"?"Dado":s[4]}</b> ${s[5]}</span></p>`:"";
   const bloco=(k,corpo,s=[])=>`<section class="kts" data-parte="${k}" ${k==sec?"":"hidden"}><header><h4>${k=="trazer"&&!pronto?"Onde está a sua marca hoje?":TIT[k]}</h4>${bot(s)}</header>${corpo}</section>`;
   return`<div class="kt ${pronto?"":"so"}">${pronto?`<aside><div id="ktCart">${cartao(a)}</div><div role="navigation" aria-label="Partes do kit"><ul id="ktAbas">${abas(a,sec,p)}</ul></div></aside>`:""}<div class="ktv"><p class="rs" role="status">${m(a.ach||"")}</p>${pronto?SEC.filter(s=>p||s[0]!="ia").map(s=>bloco(s[0],P[s[0]],s)).join(""):""}${bloco("trazer",vias(a))}</div></div>`};
 return{tela,familia,abas,cartao,falta:a=>falta(te(a))}};

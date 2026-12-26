@@ -2,7 +2,7 @@
 // Com a conta de IA da pessoa ligada, a gravação também passa por uma transcrição melhor, paga por ela. Sem conta, vale o texto do navegador.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,vi=document.getElementById("vi");
 const ICONE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.5" width="6" height="10.5" rx="3"/><path d="M4.5 10.5a6.5 6.5 0 0 0 13 0M11 17v2.5"/></svg>';
-const CAMPO={ask:"new",fcv:"cvi"},TIME=["Rolando","Fatia","Quadra","Astro","Hexa","Pipa"];
+const CAMPO={ask:"new",fcv:"cvi"},TIME=["Fatia","Astro","Hexa","Pipa"];
 const uad=navigator.userAgentData,MESA=!!uad&&!uad.mobile&&uad.brands.some(b=>b.brand=="Chromium"&&+b.version>=133),GRAVA=!!(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia);
 const TIPO=GRAVA&&["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t));
 let s=null,ia=null,ligada=!1; // s: {form, card, rec, antes, dito, ouvindo, aviso, som}
