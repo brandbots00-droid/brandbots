@@ -2,19 +2,34 @@
 const PL={solo:["Solo","R$ 197"],estudio:["Estúdio","R$ 247"]};
 const dia=e=>{const t=new Date(e);return isNaN(t)?"":t.toLocaleDateString("pt-BR",{day:"numeric",month:"long"})};
 const guarda=e=>{try{if(e===void 0)return sessionStorage.getItem("assinando");e?sessionStorage.setItem("assinando",e):sessionStorage.removeItem("assinando")}catch{}return""};
-export const plano=(a,d)=>{
+export const plano=(a,d,estado)=>{
   let de=null,ass=null,vez=0;
   const el=(t,x,c)=>{const n=document.createElement(t);return x&&(n.textContent=x),c&&(n.className=c),n};
   const poe=(titulo,texto,...mais)=>{const p=el("p");p.append(el("b",titulo),"\u0020"+texto);a("asc").replaceChildren(p,...mais.filter(Boolean))};
   const cancela=()=>{
-    const b=el("button","Cancelar a assinatura","tx");b.type="button";
-    b.onclick=async()=>{
-      if(!b.dataset.ok){b.dataset.ok=1,b.textContent="Toque de novo para cancelar";return}
-      b.disabled=!0,b.textContent="Cancelando…";
-      try{await d.assina({acao:"cancelar"}),ass=null,de=null;const q=d.quadro().plano;poe("Assinatura cancelada.","Não vai haver nova cobrança."+(PL[q]?" O plano continua até o fim do período que você já pagou.":""))}
-      catch{b.disabled=!1,delete b.dataset.ok,b.textContent="Não deu agora. Tente de novo"}
-    };
+    const b=el("button","Cancelar o plano","cz");b.type="button",b.onclick=sair;
     return b
+  };
+  const sair=()=>{
+    const k=ass.plano,[n,v]=PL[k],lim=new Date(ass.devolve||0),volta=lim>new Date,ate=dia(ass.proxima);
+    const j=el("dialog"),fecha=()=>{j.close()},x=el("button","","x"),g=el("div","","gente"),h=el("h2","Vai dispensar o time?"),t=el("div","","fic"),av=el("p","","vlt"),m=el("p","","av"),fica=el("button","Manter o plano","b"),vai=el("button","Tenho certeza, cancelar o plano","cz");
+    j.id="dlc",h.id="dlch",j.setAttribute("aria-labelledby","dlch"),x.setAttribute("aria-label","Fechar"),m.setAttribute("role","status"),t.setAttribute("role","list"),x.type=fica.type=vai.type="button";
+    for(let i=0;i<7;i++){const f=el("img");f.src=`a${i}.webp`,f.alt="",f.width=f.height=224,f.style.animationDelay=-i*.37+"s",g.append(f)}
+    const s=estado?.()?.q||{},um=(q,a,b)=>q==1?a:b,mk=Object.keys(s.m||{}),pc=(s.c||[]).filter(c=>c.x?.capa),ok=pc.filter(c=>c.w=="ok").length,anda=(s.c||[]).filter(c=>c.w!="ok").length,sabe=mk.reduce((q,b)=>q+(s.m[b].lic?.length||0),0),nm=mk.length>2?mk[0]+` e mais ${mk.length-1}`:mk.join(" e ");
+    const li=(q,b,x)=>{const r=el("div"),w=el("p");r.setAttribute("role","listitem"),w.append(el("b",b),el("span",x)),r.append(el("strong",q>99?"99+":q+""),w),t.append(r)};
+    [[mk.length,um(mk.length,"marca com kit pronto","marcas com kit pronto"),nm+um(mk.length," fica"," ficam")+" sem time."],[anda,um(anda,"peça em andamento","peças em andamento"),um(anda,"Pode parar","Podem parar")+" no meio."],[sabe,um(sabe,"ajuste aprendido","ajustes aprendidos"),"Em outro lugar, começa do zero."],[ok,um(ok,"peça aprovada","peças aprovadas"),um(ok,"Continua sua.","Continuam suas.")+" As próximas param."],[7,"agentes no seu time","Param de criar para você."]].filter(y=>y[0]).slice(0,3).forEach(y=>li(...y));
+    av.append(el("b",volta?`Seus ${v} voltam inteiros`:ate?`O plano vale até ${ate}`:"Não há nova cobrança"),el("span",volta?`se você cancelar até ${dia(lim)}. O plano fecha na hora.`:"e não há nova cobrança."));
+    if(!volta&&!ate)av.lastChild.remove();
+    fica.onclick=x.onclick=fecha,j.onclose=()=>{j.remove(),ass||a("asc").querySelector("button")?.focus()};
+    j.oncancel=e=>{vai.disabled&&e.preventDefault()};
+    vai.onclick=async()=>{
+      x.disabled=fica.disabled=vai.disabled=!0,vai.textContent="Cancelando…",m.textContent="";
+      try{
+        const r=await d.assina({acao:"cancelar"}),q=d.quadro().plano,txt=r?.devolucao=="feita"?`O Mercado Pago já está devolvendo os ${v}. No cartão, o valor volta na fatura.`:r?.devolucao=="pendente"?`A devolução dos ${v} ainda não saiu, e vamos tentar de novo sozinhos. Se demorar, escreva para contato@edsonmota.com.`:"Não vai haver nova cobrança."+(PL[q]?" O plano continua até o fim do período que você já pagou.":"");
+        ass=null,poe("Plano cancelado.",txt),j.classList.add("fim"),h.textContent="Plano cancelado",m.className="",m.textContent=txt+" O seu kit e as suas peças continuam aqui.",fica.textContent="Voltar ao painel",x.disabled=fica.disabled=!1,t.remove(),av.remove(),vai.remove(),fica.focus()
+      }catch{x.disabled=fica.disabled=vai.disabled=!1,vai.textContent="Tenho certeza, cancelar o plano",m.textContent="O Mercado Pago não respondeu, e o plano não foi cancelado. Tente de novo em instantes."}
+    };
+    const c=el("div","","cx"),lado=el("div","","lado");lado.append(h,av,g),c.append(t,m,fica,vai),j.append(x,lado,c),document.body.append(j),j.showModal(),fica.focus()
   };
   const escolhe=k=>{
     const [n,v]=PL[k],f=el("form"),l=el("label","E-mail da sua conta no Mercado Pago"),i=el("input"),m=el("p","","av"),b=el("button","Ir para o Mercado Pago","b m"),o=k=="solo"?"estudio":"solo",t=el("button","Prefiro o "+PL[o][0]+", "+PL[o][1],"tx");
@@ -30,7 +45,7 @@ export const plano=(a,d)=>{
       }
       b.disabled=!1,b.textContent="Ir para o Mercado Pago"
     };
-    poe(`Plano ${n}, ${v} por mês.`,"A cobrança se repete todo mês até você cancelar aqui mesmo. Ela paga a ferramenta. A IA é paga à parte, na sua conta do OpenRouter, conforme o seu uso.",f)
+    poe(`Plano ${n}, ${v} por mês.`,"A cobrança se repete todo mês até você cancelar aqui mesmo. Ela paga a ferramenta. A IA é paga à parte, na sua conta do OpenRouter, conforme o seu uso. Se não gostar, cancele nos primeiros 7 dias e receba a mensalidade inteira de volta.",f)
   };
   const mostra=async()=>{
     const q=d.quadro(),eu=d.eu?.id;
