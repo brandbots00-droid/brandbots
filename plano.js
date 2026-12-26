@@ -3,7 +3,7 @@ const PL={solo:["Solo","R$ 197"],estudio:["Estúdio","R$ 247"]};
 const dia=e=>{const t=new Date(e);return isNaN(t)?"":t.toLocaleDateString("pt-BR",{day:"numeric",month:"long"})};
 const guarda=e=>{try{if(e===void 0)return sessionStorage.getItem("assinando");e?sessionStorage.setItem("assinando",e):sessionStorage.removeItem("assinando")}catch{}return""};
 export const plano=(a,d,estado)=>{
-  let de=null,ass=null,vez=0;
+  let de=null,ass=null,vez=0,rec=!1,erro=!1;
   const el=(t,x,c)=>{const n=document.createElement(t);return x&&(n.textContent=x),c&&(n.className=c),n};
   const poe=(titulo,texto,...mais)=>{const p=el("p");p.append(el("b",titulo),"\u0020"+texto);a("asc").replaceChildren(p,...mais.filter(Boolean))};
   const cancela=()=>{
@@ -45,7 +45,7 @@ export const plano=(a,d,estado)=>{
       }
       b.disabled=!1,b.textContent="Ir para o Mercado Pago"
     };
-    poe(`Plano ${n}, ${v} por mês.`,"A cobrança se repete todo mês até você cancelar aqui mesmo. Ela paga a ferramenta. A IA é paga à parte, na sua conta do OpenRouter, conforme o seu uso. Se não gostar, cancele nos primeiros 7 dias e receba a mensalidade inteira de volta.",f)
+    poe(`Plano ${n}, ${v} por mês.`,"A cobrança se repete todo mês até você cancelar aqui mesmo. Ela paga a ferramenta. A IA é paga à parte, na sua conta do OpenRouter, conforme o seu uso. Se não gostar, cancele nos primeiros 7 dias e receba a mensalidade inteira de volta. A devolução automática vale uma vez por pessoa.",f)
   };
   const mostra=async()=>{
     const q=d.quadro(),eu=d.eu?.id;
@@ -53,13 +53,16 @@ export const plano=(a,d,estado)=>{
     a("as").hidden=!1;
     if(de!=eu){
       const n=++vez;let r=null;
-      try{r=(await d.assina({acao:"estado"})).assinatura}catch{}
+      let ab=!1;rec=erro=!1;try{const y=await d.assina({acao:"estado"});r=y.assinatura,ab=y.abriu,rec=y.recusado}catch{erro=!0}
       if(n!=vez||d.eu?.id!=eu)return;
-      de=eu,ass=r
+      if(ab&&!PL[q.plano]){guarda(null),poe("Pagamento confirmado.","O seu plano está aberto.");return void location.assign(location.pathname+"?entrou=1")}
+      de=erro?null:eu,ass=r
     }else if(a("asc").firstChild)return;
     const p=PL[q.plano];
-    if(p){guarda(null);const x=ass?.estado=="authorized"&&dia(ass.proxima);return poe(`Plano ${p[0]} ativo.`,ass?x?`Próxima cobrança em ${x}, ${p[1]}.`:"":"Ele vale até o fim do período que você já pagou.",ass&&cancela())}
+    if(p){guarda(null);const x=ass?.estado=="authorized"&&dia(ass.proxima);return poe(`Plano ${p[0]} ativo.`,erro?"Não deu para ver a próxima cobrança agora. Recarregue a página em instantes.":rec?"O cartão foi recusado nesta cobrança. O Mercado Pago tenta de novo nos próximos dias. Para não parar, confira o cartão na sua conta do Mercado Pago.":ass?x?`Próxima cobrança em ${x}, ${p[1]}.`:"":"Ele vale até o fim do período que você já pagou.",ass&&cancela())}
+    if(ass&&rec)return poe("O cartão foi recusado.","Nada foi cobrado. O Mercado Pago tenta de novo nos próximos dias. Para usar outro cartão, troque na sua conta do Mercado Pago, ou cancele aqui e assine de novo.",cancela());
     if(ass)return poe("Falta confirmar o pagamento.","O Mercado Pago ainda não confirmou a cobrança. Assim que confirmar, o plano abre aqui. Recarregue a página para conferir.",cancela());
+    if(erro){const b=el("button","Conferir de novo","b m s");b.type="button",b.onclick=()=>{a("asc").replaceChildren(),mostra()};return poe("Seu plano.","Não deu para conferir a sua assinatura agora. Se você já pagou, não pague de novo.",b)}
     const r=el("div","","ba");
     for(const k in PL){const b=el("button",`Assinar o ${PL[k][0]}, ${PL[k][1]}`,k=="solo"?"b m":"b m s");b.type="button",b.onclick=()=>escolhe(k),r.append(b)}
     poe("Teste grátis.",guarda()==eu?"Se você concluiu o pagamento, a confirmação pode demorar um pouco. Recarregue a página para conferir antes de tentar de novo.":"São 2 criações, foto ou vídeo. No plano, as peças não têm limite, e a IA é paga à parte na sua conta do OpenRouter.",r)
