@@ -1,6 +1,6 @@
 // Peça sob medida: tamanhos comuns, leitura da medida no texto e composição para qualquer proporção.
-import{TIPO as L,contraste,oposta,mix,Traco}from"./arte.js?v=54";
-import{palco,mede,linhas}from"./cena.js?v=54";
+import{TIPO as L,contraste,oposta,mix,Traco}from"./arte.js?v=55";
+import{palco,mede,linhas}from"./cena.js?v=55";
 
 // [como a pessoa chama, para imprimir em mm, para tela em px]. O primeiro preenchido é o uso mais comum.
 const PECAS=[

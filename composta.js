@@ -1,6 +1,6 @@
 // Arte inteira: a imagem criada ocupa a peça toda, e o logo e o texto exatos entram por cima, em camadas editáveis.
-import{TIPO as L,contraste as K,mix}from"./arte.js?v=54";
-import{palco,mede,linhas,realca,cv}from"./cena.js?v=54";
+import{TIPO as L,contraste as K,mix}from"./arte.js?v=55";
+import{palco,mede,linhas,realca,cv}from"./cena.js?v=55";
 const reto=(x,y,w,h,r)=>g=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
 const so=o=>({k:o.k.filter(k=>k.n=="Fundo criado")});
 const lim=(n,a,b)=>Math.max(a,Math.min(b,n)),hex=/^#[0-9a-f]{6}$/i;
@@ -29,7 +29,7 @@ const daMarca=(a,v)=>{const h=hex.test(v||"")?matiz(v):null;if(h==null)return a.
 const tinta=(ar,cor)=>hex.test(ar.tx)&&K(ar.tx,cor)>=4&&(K(ar.tx,"#ffffff")<3||K(cor,"#ffffff")<2.5)?ar.tx:K(cor,"#ffffff")>=2.5?"#ffffff":"#101014";
 export const ZONAS=["topo","base","esquerda","direita"];
 export const zonaDe=(W,H,a)=>{const z=ZONAS.includes(a)?a:"base";return W>H*1.35&&(z=="topo"||z=="base")?"esquerda":H>W*1.6&&(z=="esquerda"||z=="direita")?"base":z};
-export function compoe({W,H,marca,m,x,A,ar}){
+export function compoe({W,H,marca,m,x,A,ar,antes}){
  const o=palco(W,H,{}),[f,fc,fl,g,gb]=letra(m),S=Math.min(W,H),M=S*.08,larga=W>H*1.35;
  const z=zonaDe(W,H,ar.zona);
  const lado=z=="esquerda"||z=="direita",al=lado?"left":ar.al=="left"?"left":"center",cw=lado?W*(larga?.44:.5):W-2*M,x0=z=="direita"?W-M-cw:M,X=al=="center"?W/2:x0;
@@ -56,6 +56,10 @@ export function compoe({W,H,marca,m,x,A,ar}){
  if(ve){const bom=e.todas.filter(v=>K(t,v)>=6),area=le(o,lado?x0:0,Math.max(0,y-S*.05),lado?cw:W,Math.min(H-y,alto+S*.1)),v=vc=claro?funda(daMarca(area,m.cor),.66):bom.length?bom.sort((p,q)=>K(t,q)-K(t,p))[bom.length>>1]:mix(e.p1.cor,"#ffffff",.7),q=alto*(z=="topo"?.35:.5)+S*.04;if(claro)ve=[.4,.52,.64,.76,.88].find(a=>e.todas.filter(p=>K(t,sob(p,a*.9))<4.4).length<e.todas.length*.05&&[ar.ac,m.ac,m.cor,...(m.cores||[])].some(v=>hex.test(v)&&K(v,vc)>1.6&&e.todas.filter(p=>K(v,sob(p,a*.9))<3).length<e.todas.length*.08))||.88;const k={z:.24,...claro&&{blend:"multiply"}},gr=[[0,v,ve],[.62,v,ve*.92],[.82,v,ve*.45],[1,v,0]];
   z=="base"?o.grad("Véu de leitura",gr,{y0:H,y1:Math.max(0,y-q),...k}):z=="topo"?o.grad("Véu de leitura",gr,{y0:0,y1:Math.min(H,y+alto+q),...k}):o.grad("Véu de leitura",gr,{x0:z=="esquerda"?0:W,x1:z=="esquerda"?x0+cw+S*.12:x0-S*.12,y0:0,y1:0,...k})}
  const fundo=(ve?e.todas.map(v=>sob(v,ve*.9)):e.todas).filter((v,i)=>i%5==0),ac=[ar.ac,m.ac,m.cor,...(m.cores||[])].find(v=>hex.test(v)&&fundo.filter(q=>K(v,q)<3).length<fundo.length*.08)||t,some=c&&!bh&&!ve&&(e.fimS>.16||e.fimR>.06),acC=some?t:(ve?e.fim.map(v=>sob(v,ve*.6)):e.fim).filter(q=>K(ac,q)<3).length<e.fim.length*.08?ac:t,rl=x.realce||/\d+\s+\S+/.exec(x.capa)?.[0]||"";
+ // sombra leve atrás do logo: nasce no canto e some em degradê; só quando o fundo ali atrapalha
+ if(lg&&!antes){const meio=al=="center"&&!lado,lw=LH*m._logo,lx0=meio?W/2-lw/2:lado?x0:M,y0=ltop?M:H-M-LH,z0=ver(lx0,y0,lw,LH),ar0=le(o,lx0,y0,lw,LH);
+  if(K(ar0.cor,"#ffffff")>=2.5&&(z0.sobe>.12||z0.ruim("#ffffff")>0||z0.cores.some(v=>K("#ffffff",v)<7))){const cs=funda(daMarca(ar0,m.cor),.3),gr=[[0,cs,.74],[.4,cs,.58],[.72,cs,.2],[1,cs,0]],k={z:.25,blend:"multiply"};
+   meio||W>H*1.35?o.grad("Sombra do logo",gr,{y0:ltop?0:H,y1:ltop?(M+LH)*1.9:H-(M+LH)*1.9,...k}):o.grad("Sombra do logo",gr,{r:Math.hypot(lx0<W/2?lx0+lw:W-lx0,M+LH)*1.4,cx:lx0<W/2?0:W,cy:ltop?0:H,...k})}}
  // logo
  const lx=al=="center"&&!lado?W/2:lado?x0:M,ly=ltop?M+LH/2:H-M-LH/2,ls=Math.max(S*.03,W*.0135),pl=le(o,al=="center"&&!lado?W*.3:lx,ly-LH/2,W*.36,LH);
  o.t("Marca",marca,g,ls,lx,ly+ls*.36,tinta({},pl.cor),{al:al=="center"&&!lado?"center":"left",z:.4,lw:larga?.2:.36});
