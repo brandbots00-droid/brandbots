@@ -1,6 +1,6 @@
 // Arte inteira: a imagem criada ocupa a peça toda, e o logo e o texto exatos entram por cima, em camadas editáveis.
-import{TIPO as L,contraste as K,mix}from"./arte.js?v=57";
-import{palco,mede,linhas,realca,cv}from"./cena.js?v=57";
+import{TIPO as L,contraste as K,mix}from"./arte.js?v=58";
+import{palco,mede,linhas,realca,cv}from"./cena.js?v=58";
 const reto=(x,y,w,h,r)=>g=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
 const so=o=>({k:o.k.filter(k=>k.n=="Fundo criado")});
 const lim=(n,a,b)=>Math.max(a,Math.min(b,n)),hex=/^#[0-9a-f]{6}$/i;
