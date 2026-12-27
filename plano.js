@@ -2,6 +2,8 @@
 const PL={solo:["Solo","R$ 197"],estudio:["Estúdio","R$ 247"]};
 const dia=e=>{const t=new Date(e);return isNaN(t)?"":t.toLocaleDateString("pt-BR",{day:"numeric",month:"long"})};
 const guarda=e=>{try{if(e===void 0)return sessionStorage.getItem("assinando");e?sessionStorage.setItem("assinando",e):sessionStorage.removeItem("assinando")}catch{}return""};
+// Enquanto a compra está pausada (tabela abertura, no banco), os botões de assinar viram "Me avise quando abrir".
+const VENDE=!1;
 export const plano=(a,d,estado)=>{
   let de=null,ass=null,vez=0,rec=!1,erro=!1;
   const el=(t,x,c)=>{const n=document.createElement(t);return x&&(n.textContent=x),c&&(n.className=c),n};
@@ -31,7 +33,14 @@ export const plano=(a,d,estado)=>{
     };
     const c=el("div","","cx"),lado=el("div","","lado");lado.append(h,av,g),c.append(t,m,fica,vai),j.append(x,lado,c),document.body.append(j),j.showModal(),fica.focus()
   };
+  const avisa=async()=>{
+    poe("Só um instante.","");let r;
+    try{r=await d.entraEspera(d.eu.user_metadata?.full_name||d.eu.email.split("@")[0],d.eu.email)}catch{}
+    if(r=="ok")return poe("Anotado.","Avisamos em "+d.eu.email+" quando os planos abrirem.");
+    poe("Não deu para anotar agora.","Tente de novo em instantes.",botaoAvisa())
+  },botaoAvisa=()=>{const b=el("button","Me avise quando abrir","b m"),r=el("div","","ba");b.type="button",b.onclick=avisa,r.append(b);return r};
   const escolhe=k=>{
+    if(!VENDE)return avisa();
     const [n,v]=PL[k],f=el("form"),l=el("label","E-mail da sua conta no Mercado Pago"),i=el("input"),m=el("p","","av"),b=el("button","Ir para o Mercado Pago","b m"),o=k=="solo"?"estudio":"solo",t=el("button","Prefiro o "+PL[o][0]+", "+PL[o][1],"tx");
     i.type="text",i.inputMode="email",i.autocomplete="email",i.value=d.eu.email||"",i.required=!0,l.append(i),t.type="button",t.onclick=()=>escolhe(o),m.setAttribute("role","status");
     const r=el("div","","ba");r.append(b,t),f.append(l,r,m);
@@ -63,6 +72,7 @@ export const plano=(a,d,estado)=>{
     if(ass&&rec)return poe("O cartão foi recusado.","Nada foi cobrado. O Mercado Pago tenta de novo nos próximos dias. Para usar outro cartão, troque na sua conta do Mercado Pago, ou cancele aqui e assine de novo.",cancela());
     if(ass)return poe("Falta confirmar o pagamento.","O Mercado Pago ainda não confirmou a cobrança. Assim que confirmar, o plano abre aqui. Recarregue a página para conferir.",cancela());
     if(erro){const b=el("button","Conferir de novo","b m s");b.type="button",b.onclick=()=>{a("asc").replaceChildren(),mostra()};return poe("Seu plano.","Não deu para conferir a sua assinatura agora. Se você já pagou, não pague de novo.",b)}
+    if(!VENDE)return poe("Teste grátis.","São 2 criações, foto ou vídeo. Os planos ainda não abriram.",botaoAvisa());
     const r=el("div","","ba");
     for(const k in PL){const b=el("button",`Assinar o ${PL[k][0]}, ${PL[k][1]}`,k=="solo"?"b m":"b m s");b.type="button",b.onclick=()=>escolhe(k),r.append(b)}
     poe("Teste grátis.",guarda()==eu?"Se você concluiu o pagamento, a confirmação pode demorar um pouco. Recarregue a página para conferir antes de tentar de novo.":"São 2 criações, foto ou vídeo. No plano, as peças não têm limite, e a IA é paga à parte na sua conta do OpenRouter.",r)
