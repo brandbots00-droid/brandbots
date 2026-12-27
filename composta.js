@@ -1,6 +1,7 @@
 // Arte inteira: a imagem criada ocupa a peça toda, e o logo e o texto exatos entram por cima, em camadas editáveis.
-import{TIPO as L,contraste as K,mix}from"./arte.js?v=47";
-import{palco,mede,linhas,realca,cv}from"./cena.js?v=47";
+import{TIPO as L,contraste as K,mix}from"./arte.js?v=48";
+import{palco,mede,linhas,realca,cv}from"./cena.js?v=48";
+const reto=(x,y,w,h,r)=>g=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
 const so=o=>({k:o.k.filter(k=>k.n=="Fundo criado")});
 const lim=(n,a,b)=>Math.max(a,Math.min(b,n)),hex=/^#[0-9a-f]{6}$/i;
 const cobre=(o,nome,im,W,H,k={})=>{const s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s,f=im.foco||{x:.5,y:.5};o.img(nome,im,lim(W/2-f.x*w,W-w,0),lim(H/2-f.y*h,H-h,0),w,h,k)};
@@ -25,21 +26,21 @@ export function compoe({W,H,marca,m,x,A,ar}){
  const up=L[f].up||ar.cx!="alta"?t=>t:t=>t.toUpperCase(),lh=L[f].up?1.02:1.05,gi=ar.esc=="gigante",lg=m._logo&&ar.logo!="nenhum",ltop=ar.logo!="base",LH=lg?Math.min(H*.085,W*(larga?.2:.36)/m._logo):S*.035;
  const s2=S*.04,topoL=ltop?M+LH+S*.075:M,baseL=ltop?H-M:H-M-LH-S*.075,ver=mapa(o,W,H),atras=A.rec?mapa(so(o),W,H):null;
  // procura o maior texto que cabe na parte calma da arte; só depois pensa em véu
- const tenta=(k,cl)=>{const w=cw*cl,T=linhas(up(x.capa),f,S*(gi?.175:.118)*k,S*.046,w,H*(lado?.5:gi?.34:.28)*k,lh),a=x.apoio?linhas(x.apoio,g,S*.042,S*.031,al=="center"?w*.9:w,H*.13,1.32):null,c=x.cta&&!x.pg?.length?linhas(up(x.cta),f,S*.045,S*.034,w,S*.09,1.15):null,s1=S*.034,
-  alto=T.s*L[f].a+(T.r.length-1)*T.s*lh+(a?T.s*.16+s1+a.r.length*a.s*1.32:0)+(c?s2+c.r.length*c.s*1.15:0)+T.s*.1;
+ const tenta=(k,cl)=>{const w=cw*cl,T=linhas(up(x.capa),f,S*(gi?.175:.118)*k,S*.046,w,H*(lado?.5:gi?.34:.28)*k,lh),a=x.apoio?linhas(x.apoio,g,S*.042,S*.031,al=="center"?w*.9:w,H*.13,1.32):null,c=x.cta&&!x.pg?.length?linhas(up(x.cta),f,S*.036,S*.028,w-S*.09,S*.09,1.15):null,bh=c?.r.length==1?c.s*2.3:0,s1=S*.05,
+  alto=T.s*L[f].a+(T.r.length-1)*T.s*lh+(a?T.s*.16+s1+a.r.length*a.s*1.32:0)+(c?s2+(bh||c.r.length*c.s*1.15):0)+T.s*.1;
   let y=z=="base"?baseL-alto:z=="topo"?topoL:Math.max(topoL,Math.min((H-alto)/2+(ltop?LH/2:-LH/2),baseL-alto));y=Math.max(y,z=="topo"||lado?topoL:M);
   const px=v=>al=="center"?W/2-v/2:x0,cx=[];let yy=y;const poe=(q,t,s,ld,g0)=>{yy+=g0;for(const r of q){const v=Math.min(w,mede(r,t,s).w);cx.push(ver(px(v)-S*.01,yy,v+S*.02,s*ld));yy+=s*ld}};
-  poe(T.r,f,T.s,lh,0);yy=y+T.s*L[f].a+(T.r.length-1)*T.s*lh+T.s*.1;a&&poe(a.r,g,a.s,1.32,T.s*.06+s1);c&&poe(c.r,f,c.s,1.15,s2);
+  poe(T.r,f,T.s,lh,0);yy=y+T.s*L[f].a+(T.r.length-1)*T.s*lh+T.s*.1;a&&poe(a.r,g,a.s,1.32,T.s*.06+s1);c&&!bh&&poe(c.r,f,c.s,1.15,s2);
   const p1=atras?atras(px(cw*.6),y,cw*.6,Math.max(1,alto)):cx[0],tt=tinta(ar,p1.cor),outra=tt=="#ffffff"?"#101014":"#ffffff",nota=(t,ag=0)=>{const v=cx.map(q=>q.ruim(t)+Math.max(0,q.sobe-.2)*ag);return Math.max(...v)*.6+v.reduce((a,b)=>a+b,0)/v.length*.4},t=!atras&&nota(outra)+.06<nota(tt)?outra:tt;
-  return{T,a,c,s1,alto,y,t,p1,ruim:nota(t,.9),pior:Math.max(...(c?cx.slice(0,-c.r.length):cx).map(q=>q.ruim(t))),fimR:cx.at(-1).ruim(t),todas:cx.flatMap(q=>q.cores),fim:cx.at(-1).cores,fimS:cx.at(-1).sobe,k}};
+  return{T,a,c,bh,s1,alto,y,t,p1,ruim:nota(t,.9),pior:Math.max(...(c&&!bh?cx.slice(0,-c.r.length):cx).map(q=>q.ruim(t))),fimR:cx.at(-1).ruim(t),todas:cx.flatMap(q=>q.cores),fim:cx.at(-1).cores,fimS:cx.at(-1).sobe,k}};
  let e=null;for(const cl of lado||al=="center"?[1]:[1,.82,.68])for(const k of[1,.9,.8,.7]){const n=tenta(k,cl);if(n.T.r.length<=(lado?6:4)&&(!e||n.ruim+(1-k)*.35+(1-cl)*.12<e.v))e={...n,v:n.ruim+(1-k)*.35+(1-cl)*.12}}
- const{T,a,c,s1,alto,t}=e||(e=tenta(.7,1));let y=e.y;
+ const{T,a,c,bh,s1,alto,t}=e||(e=tenta(.7,1));let y=e.y;
  // véu só onde a letra ainda não lê, na cor que já domina ali
  const claro=K(t,"#000000")>K(t,"#ffffff");let vc="#000000",ve=A.rec&&z=="base"?.35:0;
  if(e.pior>.06)ve=lim(.45+e.pior*.6,ve,.86);
  if(ve){const bom=e.todas.filter(v=>K(t,v)>=6),base=atras?mix(e.p1.cor,claro?"#000000":"#ffffff",.3):bom.length?bom.sort((p,q)=>K(t,q)-K(t,p))[bom.length>>1]:mix(e.p1.cor,claro?"#000000":"#ffffff",.7),q=alto*(z=="topo"?.2:.5)+S*.04,v=vc=base;
   z=="base"?o.grad("Véu de leitura",[[0,v,ve],[.55,v,ve*.85],[1,v,0]],{y0:H,y1:Math.max(0,y-q),z:.24}):z=="topo"?o.grad("Véu de leitura",[[0,v,ve],[.6,v,ve*.85],[1,v,0]],{y0:0,y1:Math.min(H,y+alto+q),z:.24}):o.grad("Véu de leitura",[[0,v,ve],[.6,v,ve*.85],[1,v,0]],{x0:z=="esquerda"?0:W,x1:z=="esquerda"?x0+cw+S*.12:x0-S*.12,y0:0,y1:0,z:.24})}
- const fundo=(ve?e.todas.map(v=>mix(v,vc,ve*.85)):e.todas).filter((v,i)=>i%5==0),ac=[ar.ac,m.ac,m.cor,...(m.cores||[])].find(v=>hex.test(v)&&fundo.filter(q=>K(v,q)<3).length<fundo.length*.08)||t,some=c&&!ve&&(e.fimS>.16||e.fimR>.06),acC=some?t:(ve?e.fim.map(v=>mix(v,vc,ve*.6)):e.fim).filter(q=>K(ac,q)<3).length<e.fim.length*.08?ac:t,rl=x.realce||/\d+\s+\S+/.exec(x.capa)?.[0]||"";
+ const fundo=(ve?e.todas.map(v=>mix(v,vc,ve*.85)):e.todas).filter((v,i)=>i%5==0),ac=[ar.ac,m.ac,m.cor,...(m.cores||[])].find(v=>hex.test(v)&&fundo.filter(q=>K(v,q)<3).length<fundo.length*.08)||t,some=c&&!bh&&!ve&&(e.fimS>.16||e.fimR>.06),acC=some?t:(ve?e.fim.map(v=>mix(v,vc,ve*.6)):e.fim).filter(q=>K(ac,q)<3).length<e.fim.length*.08?ac:t,rl=x.realce||/\d+\s+\S+/.exec(x.capa)?.[0]||"";
  // logo
  const lx=al=="center"&&!lado?W/2:lado?x0:M,ly=ltop?M+LH/2:H-M-LH/2,ls=Math.max(S*.03,W*.0135),pl=le(o,al=="center"&&!lado?W*.3:lx,ly-LH/2,W*.36,LH);
  o.t("Marca",marca,g,ls,lx,ly+ls*.36,tinta({},pl.cor),{al:al=="center"&&!lado?"center":"left",z:.4,lw:larga?.2:.36});
@@ -47,8 +48,9 @@ export function compoe({W,H,marca,m,x,A,ar}){
  if(some){const cl2=K(t,"#000000")>K(t,"#ffffff"),q=e.todas.filter(v=>K(t,v)>=5).sort((p,q)=>K(t,q)-K(t,p)),cv2=q[q.length>>1]||(cl2?"#101014":"#ffffff"),lc=Math.max(...c.r.map(v=>mede(v,f,c.s).w)),px=al=="center"?W/2:x0+lc/2;o.grad("Sombra da chamada",[[0,cv2,.8],[.45,cv2,.6],[1,cv2,0]],{r:lc*.8,cx:px,cy:y+alto-T.s*.1-c.r.length*c.s*.575,z:.24})}
  // texto
  y+=T.s*L[f].a;realca(o,T.r,f,T.s,X,y,lh,al,t,ac,rl,cw);y+=(T.r.length-1)*T.s*lh;
- if(a){y+=T.s*.16+s1;o.t("Apoio",a.r,g,a.s,X,y+a.s*.8,t,{ld:1.32,al,z:.3});y+=a.r.length*a.s*1.32}
- if(c){y+=s2;o.t("Chamada",c.r,f,c.s,X,y+c.s*.75,acC,{ld:1.15,al,z:.36})}
+ if(a){y+=T.s*.16+s1;const fw=Math.min(cw*.5,Math.max(...T.r.map(r=>mede(r,f,T.s).w))*.55);o.forma("Fio",ac,reto(al=="center"?W/2-fw/2:x0,y-s1*.5,fw,Math.max(2,S*.0035),2),{z:.3});o.t("Apoio",a.r,g,a.s,X,y+a.s*.8,t,{ld:1.32,al,z:.3});y+=a.r.length*a.s*1.32}
+ if(bh){y+=s2;const bw=mede(c.r[0],f,c.s).w+c.s*2.2,bx=al=="center"?W/2-bw/2:x0,cor=K(ac,"#ffffff")<1.15&&t!="#ffffff"?t:ac;o.forma("Botão",cor,reto(bx,y,bw,bh,bh/2),{z:.36});o.t("Chamada",c.r,f,c.s,bx+bw/2,y+bh/2+c.s*.35,tinta({},cor),{ld:1.15,al:"center",z:.38})}
+ else if(c){y+=s2;o.t("Chamada",c.r,f,c.s,X,y+c.s*.75,acC,{ld:1.15,al,z:.36})}
  o.dir="cheia";return o}
 // telas de dentro do carrossel: a mesma arte, de perto e desfocada, com a cor da marca por cima
 export function pagina({W,H,marca,m,o:p,i,n,A,ult,cta}){
