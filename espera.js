@@ -7,6 +7,22 @@ const T={
   pronto:["Você está na lista","Avisamos no seu e-mail quando o BrandBots abrir."]
 };
 const ERRO={email:"Confira o e-mail.",nome:"Escreva o seu nome.",cheio:"Muitas tentativas seguidas. Tente de novo mais tarde.",rede:"Não deu para enviar agora. Confira a internet e tente de novo."};
+const confere=(nome,email)=>nome.length<2?"nome":/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email)?"":"email";
+// Cadastro dentro dos cartões dos planos. Quem se inscreve em um vê a confirmação nos dois.
+export const direto=d=>{
+  const F=[...document.querySelectorAll(".esp_f")];
+  for(const f of F){
+    const [n,m]=f.querySelectorAll("input"),av=f.querySelector(".esp_e"),b=f.querySelector("button");
+    f.oninput=()=>{av.textContent=""};
+    f.onsubmit=async e=>{
+      e.preventDefault();if(b.disabled)return;
+      const nome=n.value.trim(),email=m.value.trim();let r=confere(nome,email);
+      if(!r){b.disabled=!0,b.textContent="Enviando…";try{r=await d.entraEspera(nome,email)}catch{r="rede"}b.disabled=!1,b.textContent="Entrar na lista de espera"}
+      if(r!="ok"){av.textContent=ERRO[r]||ERRO.rede;(r=="nome"?n:r=="email"?m:b).focus();return}
+      for(const x of F){const p=el("p");p.setAttribute("role","status"),p.append(el("b","Você está na lista")),x.replaceChildren(p,el("p",T.pronto[1])),x.classList.add("ok")}
+    }
+  }
+};
 export const espera=(a,d,cai)=>{
   let modo="entrar";
   const mostra=(m,erro="")=>{
@@ -20,7 +36,7 @@ export const espera=(a,d,cai)=>{
   a("wc").oninput=()=>{a("er").textContent=""};
   const envia=async()=>{
     if(modo!="lista"||a("wb").disabled)return;
-    const nome=a("wn").value.trim(),email=a("we").value.trim(),falha=nome.length<2?"nome":/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email)?"":"email";
+    const nome=a("wn").value.trim(),email=a("we").value.trim(),falha=confere(nome,email);
     const diz=q=>{a("er").textContent=ERRO[q]||ERRO.rede,cai.nega(),q=="nome"?a("wn").focus():q=="email"&&a("we").focus()};
     if(falha)return diz(falha);
     a("wb").disabled=!0,a("wb").textContent="Enviando…";let r;
