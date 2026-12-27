@@ -1,18 +1,23 @@
+import{quem}from"./nuvem.js?v=49";
 // Guarda a peça aprovada no Google Drive da pessoa. Permissão drive.file: o BrandBots só enxerga o que ele mesmo criou.
 // A permissão vale cerca de uma hora e fica só na memória desta aba.
 const CLIENTE="797678500088-hojrc349shi1hed9nvub84urhjglh0pr.apps.googleusercontent.com",ESCOPO="https://www.googleapis.com/auth/drive.file",API="https://www.googleapis.com/drive/v3/files",SOBE="https://www.googleapis.com/upload/drive/v3/files",PASTA="application/vnd.google-apps.folder";
-export const temDrive=()=>!!(CLIENTE||globalThis.__driveTeste);
+export const temDrive=()=>!!CLIENTE;
 let ficha=null,indo=null;
 const erro=c=>Object.assign(new Error(c),{code:c});
-// abre a janela do Google; precisa ser chamada direto do toque, antes de qualquer espera
-export const permissao=()=>{
-  if(ficha?.ate>Date.now()+6e4)return Promise.resolve(ficha.t);if(indo)return indo;
-  const s=[...crypto.getRandomValues(new Uint8Array(24))].map(z=>z.toString(16).padStart(2,"0")).join(""),u=new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  u.search=new URLSearchParams({client_id:CLIENTE||"teste",redirect_uri:new URL("drive.html",location.href.split(/[?#]/)[0]).href,response_type:"token",scope:ESCOPO,state:s});
-  const w=open(u.href,"drive","popup,width=520,height=680");if(!w)return Promise.reject(erro("janela"));
-  indo=new Promise((ok,nao)=>{const c=new BroadcastChannel("drive"),fim=(f,v)=>{clearTimeout(t);c.close();indo=null;f(v)},t=setTimeout(()=>fim(nao,erro("demorou")),18e4);
-    c.onmessage=({data:d})=>{if(d?.state!=s)return;if(!d.token||!String(d.scope||"").split(" ").includes(ESCOPO))return fim(nao,erro("recusou"));ficha={t:d.token,ate:Date.now()+(+d.dura||0)*1e3};fim(ok,ficha.t)}});
-  return indo};
+// A janela é a oficial do Google (Identity Services): ela devolve a permissão direto para esta aba, sem página de volta no nosso site.
+let gis=null;
+const carrega=()=>globalThis.google?.accounts?.oauth2?Promise.resolve():gis||=new Promise((ok,nao)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>globalThis.google?.accounts?.oauth2?ok():s.onerror();s.onerror=()=>{gis=null;s.remove();nao(erro("rede"))};document.head.append(s)});
+// só vale a mesma conta do Google usada para entrar no BrandBots
+const janela=mail=>new Promise((ok,nao)=>{const t=setTimeout(()=>nao(erro("demorou")),18e4),fim=(f,v)=>{clearTimeout(t);f(v)};
+  google.accounts.oauth2.initTokenClient({client_id:CLIENTE,scope:ESCOPO,include_granted_scopes:!1,login_hint:mail,prompt:"",
+    callback:r=>r.error||!r.access_token||!String(r.scope||"").split(" ").includes(ESCOPO)?fim(nao,erro("recusou")):fim(ok,r),
+    error_callback:e=>fim(nao,erro(e?.type=="popup_failed_to_open"?"janela":"recusou"))}).requestAccessToken()});
+export const permissao=()=>indo||=(async()=>{const mail=((await quem())?.email||"").toLowerCase();if(!mail)throw erro("conta");
+  if(ficha?.ate>Date.now()+6e4&&ficha.mail==mail)return;
+  ficha=null;await carrega();const r=await janela(mail);ficha={t:r.access_token,ate:Date.now()+(+r.expires_in||0)*1e3,mail};
+  const u=await(await pede("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)")).json().catch(()=>null);
+  if((u?.user?.emailAddress||"").toLowerCase()!=mail){ficha=null;throw erro("conta")}})().finally(()=>{indo=null});
 const pede=async(u,o={})=>{let r;try{r=await fetch(u,{...o,headers:{Authorization:"Bearer "+ficha.t,...o.headers}})}catch{throw erro("rede")}
   if(r.ok)return r;if(r.status==401){ficha=null;throw erro("venceu")}const m=await r.text().catch(()=>"");throw erro(/storageQuota/i.test(m)?"cheio":r.status==404?"sumiu":"drive")};
 const json={"Content-Type":"application/json; charset=UTF-8"},asp=t=>"'"+String(t).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";
@@ -35,4 +40,4 @@ export const guarda=async({id,marca,titulo,quando=new Date(),pasta:ja,fechado,ab
   return{pasta:p.id,link:/^https:\/\/drive\.google\.com\//.test(p.webViewLink||"")?p.webViewLink:"",v}};
 // propriedade do Drive aceita até 124 bytes com a chave
 const curto=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(t).trim().toLowerCase())))].slice(0,12).map(z=>z.toString(16).padStart(2,"0")).join("");
-export const FALA={janela:"Libere a janela do Google",recusou:"Sem a sua autorização",demorou:"A autorização não chegou",venceu:"Toque de novo para autorizar",cheio:"O seu Drive está cheio",rede:"Sem internet agora"};
+export const FALA={janela:"Libere a janela do Google",recusou:"Sem a sua autorização",conta:"Use a conta do BrandBots",demorou:"A autorização não chegou",venceu:"Toque de novo para autorizar",cheio:"O seu Drive está cheio",rede:"Sem internet agora"};
